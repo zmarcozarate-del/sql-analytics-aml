@@ -1,0 +1,69 @@
+Query 4 — AML Risk Scoring
+SELECT
+    c.customer_id,
+    c.full_name,
+
+    CASE
+        WHEN c.pep_flag = 1 THEN 40
+        ELSE 0
+    END AS pep_score,
+
+    CASE
+        WHEN t.destination_country IN ('Panama', 'Cayman Islands')
+        THEN 30
+        ELSE 0
+    END AS offshore_score,
+
+    CASE
+        WHEN SUM(t.amount) / c.monthly_income_declared > 5
+        THEN 25
+        ELSE 0
+    END AS income_score,
+
+    CASE
+        WHEN COUNT(t.transaction_id) >= 5
+             AND AVG(t.amount) < 10000
+        THEN 20
+        ELSE 0
+    END AS smurfing_score,
+
+    (
+        CASE
+            WHEN c.pep_flag = 1 THEN 40
+            ELSE 0
+        END
+        +
+        CASE
+            WHEN t.destination_country IN ('Panama', 'Cayman Islands')
+            THEN 30
+            ELSE 0
+        END
+        +
+        CASE
+            WHEN SUM(t.amount) / c.monthly_income_declared > 5
+            THEN 25
+            ELSE 0
+        END
+        +
+        CASE
+            WHEN COUNT(t.transaction_id) >= 5
+                 AND AVG(t.amount) < 10000
+            THEN 20
+            ELSE 0
+        END
+    ) AS total_risk_score
+
+FROM customers c
+JOIN accounts a
+    ON c.customer_id = a.customer_id
+JOIN transactions_data t
+    ON a.account_id = t.account_id
+
+GROUP BY
+    c.customer_id,
+    c.full_name,
+    c.pep_flag,
+    t.destination_country,
+    c.monthly_income_declared
+
+ORDER BY total_risk_score DESC;

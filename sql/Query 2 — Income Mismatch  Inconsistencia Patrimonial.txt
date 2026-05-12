@@ -1,0 +1,18 @@
+Query 2 — Income Mismatch / Inconsistencia Patrimonial
+SELECT
+    c.customer_id,
+    c.full_name,
+    c.monthly_income_declared,
+    SUM(t.amount) AS total_transactions,
+    ROUND(SUM(t.amount) / c.monthly_income_declared, 2) AS income_ratio
+FROM customers c
+JOIN accounts a
+    ON c.customer_id = a.customer_id
+JOIN transactions_data t
+    ON a.account_id = t.account_id
+GROUP BY
+    c.customer_id,
+    c.full_name,
+    c.monthly_income_declared
+HAVING income_ratio > 5
+ORDER BY income_ratio DESC;

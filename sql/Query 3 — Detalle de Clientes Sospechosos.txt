@@ -1,0 +1,29 @@
+Query 3 — Detalle de Clientes Sospechosos
+SELECT
+    c.customer_id,
+    c.full_name,
+    a.account_id,
+    t.transaction_date,
+    t.transaction_type,
+    t.amount,
+    t.destination_country,
+    t.channel
+FROM customers c
+JOIN accounts a
+    ON c.customer_id = a.customer_id
+JOIN transactions_data t
+    ON a.account_id = t.account_id
+WHERE c.customer_id IN (
+    SELECT
+        c.customer_id
+    FROM customers c
+    JOIN accounts a
+        ON c.customer_id = a.customer_id
+    JOIN transactions_data t
+        ON a.account_id = t.account_id
+    GROUP BY
+        c.customer_id,
+        c.monthly_income_declared
+    HAVING SUM(t.amount) / c.monthly_income_declared > 5
+)
+ORDER BY t.amount DESC;

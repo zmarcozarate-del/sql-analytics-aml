@@ -1,0 +1,10 @@
+Query 1 — Detección de Smurfing
+SELECT
+    account_id,
+    transaction_date,
+    COUNT(*) AS transaction_count,
+    SUM(amount) AS total_amount
+FROM transactions_data
+WHERE amount < 10000
+GROUP BY account_id, transaction_date
+HAVING COUNT(*) >= 5;
